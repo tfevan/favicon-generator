@@ -1,1 +1,44 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-accent: #f4511e;
+  --color-accent-strong: #c73a0d;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-stone-800 dark:bg-stone-900;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition;
+}
+
+@utility pixel-grid {
+  background-image:
+    linear-gradient(to right, rgb(120 113 108 / 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(120 113 108 / 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at top, black 20%, transparent 70%);
+}
+
+@utility checkerboard {
+  background: repeating-conic-gradient(rgb(120 113 108 / 0.18) 0 25%, transparent 0 50%) 0 0 / 12px
+    12px;
+}

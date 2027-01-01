@@ -1,5 +1,5 @@
-import type { IconSpec } from '@/types/favicon'
-import { containRect } from './geometry'
+import type { IconSpec, RenderOptions } from '@/types/favicon'
+import { fitRect } from './geometry'
 
 /** Used for SVG files that declare no intrinsic dimensions. */
 const FALLBACK_DIMENSION = 512
@@ -19,10 +19,14 @@ export async function loadImage(file: File): Promise<HTMLImageElement> {
   }
 }
 
-export function renderPng(image: HTMLImageElement, spec: IconSpec): Promise<Blob> {
+export function renderPng(
+  image: HTMLImageElement,
+  { size, opaque }: Pick<IconSpec, 'size' | 'opaque'>,
+  { padding, radius, background, fit }: RenderOptions,
+): Promise<Blob> {
   const canvas = document.createElement('canvas')
-  canvas.width = spec.size
-  canvas.height = spec.size
+  canvas.width = size
+  canvas.height = size
 
   const context = canvas.getContext('2d')
 
@@ -33,15 +37,31 @@ export function renderPng(image: HTMLImageElement, spec: IconSpec): Promise<Blob
   context.imageSmoothingEnabled = true
   context.imageSmoothingQuality = 'high'
 
-  if (spec.background) {
-    context.fillStyle = spec.background
-    context.fillRect(0, 0, spec.size, spec.size)
+  if (!opaque && radius > 0) {
+    context.beginPath()
+    context.roundRect(0, 0, size, size, (size * radius) / 100)
+    context.clip()
   }
 
-  const { x, y, width, height } = containRect(
+  const fill = background ?? (opaque ? '#ffffff' : null)
+
+  if (fill) {
+    context.fillStyle = fill
+    context.fillRect(0, 0, size, size)
+  }
+
+  // Keeps a cropped ("cover") image inside the padded area.
+  const inset = (size * padding) / 100
+  context.beginPath()
+  context.rect(inset, inset, size - inset * 2, size - inset * 2)
+  context.clip()
+
+  const { x, y, width, height } = fitRect(
     image.naturalWidth || FALLBACK_DIMENSION,
     image.naturalHeight || FALLBACK_DIMENSION,
-    spec.size,
+    size,
+    fit,
+    padding,
   )
   context.drawImage(image, x, y, width, height)
 
