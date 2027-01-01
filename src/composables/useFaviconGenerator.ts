@@ -1,62 +1,97 @@
-import { onScopeDispose, readonly, ref, shallowRef } from 'vue'
-import type { GeneratedIcon, GeneratorStatus } from '@/types/favicon'
+import { onScopeDispose, reactive, readonly, ref, shallowRef, watch } from 'vue'
+import type { GeneratedIcon, GeneratorStatus, RenderOptions } from '@/types/favicon'
+import { DEFAULT_OPTIONS } from '@/utils/constants'
 import { generateIcons } from '@/utils/generator'
+import { loadImage } from '@/utils/image'
 import { validateImageFile } from '@/utils/validation'
+
+/** Stops sliders from triggering a render on every pixel of movement. */
+const RENDER_DELAY = 120
 
 export function useFaviconGenerator() {
   const icons = shallowRef<GeneratedIcon[]>([])
+  const source = shallowRef<HTMLImageElement | null>(null)
+  const fileName = ref('')
   const status = ref<GeneratorStatus>('idle')
   const error = ref<string | null>(null)
-  let currentRun = 0
+  const options = reactive<RenderOptions>({ ...DEFAULT_OPTIONS })
+  let latestUpload = 0
+  let latestRender = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
 
-  function releaseIcons(): void {
+  function replaceIcons(next: GeneratedIcon[]): void {
     icons.value.forEach(({ url }) => URL.revokeObjectURL(url))
-    icons.value = []
+    icons.value = next
   }
 
-  function reset(): void {
-    currentRun += 1
-    releaseIcons()
-    error.value = null
-    status.value = 'idle'
+  function fail(cause: unknown): void {
+    error.value = cause instanceof Error ? cause.message : 'Something went wrong.'
+    status.value = icons.value.length ? 'ready' : 'idle'
   }
 
-  async function generate(file: File): Promise<void> {
-    reset()
-    const run = currentRun
-    const validationError = validateImageFile(file)
+  async function render(): Promise<void> {
+    const image = source.value
+    if (!image) return
 
-    if (validationError) {
-      error.value = validationError
-      status.value = 'error'
-      return
-    }
-
+    const run = ++latestRender
     status.value = 'processing'
 
     try {
-      const files = await generateIcons(file)
+      const files = await generateIcons(image, { ...options })
 
-      // A newer upload has replaced this one.
-      if (run !== currentRun) return
+      // A newer render has replaced this one.
+      if (run !== latestRender) return
 
-      icons.value = files.map((icon) => ({ ...icon, url: URL.createObjectURL(icon.blob) }))
+      replaceIcons(files.map((file) => ({ ...file, url: URL.createObjectURL(file.blob) })))
       status.value = 'ready'
     } catch (cause) {
-      if (run !== currentRun) return
-
-      error.value = cause instanceof Error ? cause.message : 'Something went wrong.'
-      status.value = 'error'
+      if (run === latestRender) fail(cause)
     }
   }
+
+  async function load(file: File): Promise<void> {
+    const upload = ++latestUpload
+    error.value = validateImageFile(file)
+    if (error.value) return
+
+    try {
+      const image = await loadImage(file)
+      if (upload !== latestUpload) return
+
+      source.value = image
+      fileName.value = file.name
+      await render()
+    } catch (cause) {
+      if (upload === latestUpload) fail(cause)
+    }
+  }
+
+  function reset(): void {
+    latestUpload += 1
+    latestRender += 1
+    clearTimeout(timer)
+    replaceIcons([])
+    source.value = null
+    fileName.value = ''
+    error.value = null
+    status.value = 'idle'
+    Object.assign(options, DEFAULT_OPTIONS)
+  }
+
+  watch(options, () => {
+    clearTimeout(timer)
+    timer = setTimeout(render, RENDER_DELAY)
+  })
 
   onScopeDispose(reset)
 
   return {
     icons,
+    options,
+    fileName: readonly(fileName),
     status: readonly(status),
     error: readonly(error),
-    generate,
+    load,
     reset,
   }
 }

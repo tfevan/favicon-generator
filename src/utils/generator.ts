@@ -1,18 +1,12 @@
-import type { IconSpec } from '@/types/favicon'
+import type { IconFile, RenderOptions } from '@/types/favicon'
 import { ICO_SIZES, ICON_SPECS } from './constants'
 import { encodeIco } from './ico'
-import { loadImage, renderPng } from './image'
+import { renderPng } from './image'
 
-export interface IconFile {
-  fileName: string
-  size: number
-  blob: Blob
-}
-
-async function renderIco(image: HTMLImageElement): Promise<IconFile> {
+async function renderIco(image: HTMLImageElement, options: RenderOptions): Promise<IconFile> {
   const images = await Promise.all(
     ICO_SIZES.map(async (size) => {
-      const blob = await renderPng(image, { fileName: '', size })
+      const blob = await renderPng(image, { size }, options)
       return { size, png: new Uint8Array(await blob.arrayBuffer()) }
     }),
   )
@@ -24,16 +18,15 @@ async function renderIco(image: HTMLImageElement): Promise<IconFile> {
   }
 }
 
-export async function generateIcons(
-  file: File,
-  specs: readonly IconSpec[] = ICON_SPECS,
+export function generateIcons(
+  image: HTMLImageElement,
+  options: RenderOptions,
 ): Promise<IconFile[]> {
-  const image = await loadImage(file)
-  const pngs = specs.map(async (spec) => ({
+  const pngs = ICON_SPECS.map(async (spec) => ({
     fileName: spec.fileName,
     size: spec.size,
-    blob: await renderPng(image, spec),
+    blob: await renderPng(image, spec, options),
   }))
 
-  return Promise.all([renderIco(image), ...pngs])
+  return Promise.all([renderIco(image, options), ...pngs])
 }
