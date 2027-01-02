@@ -1,42 +1,70 @@
-# favicon-generator
+# Favicon Generator
 
-This template should help get you started developing with Vue 3 in Vite.
+[![CI and Deploy](https://github.com/tfevan/favicon-generator/actions/workflows/deploy.yml/badge.svg)](https://github.com/tfevan/favicon-generator/actions/workflows/deploy.yml)
+![Vue](https://img.shields.io/badge/Vue-3-42b883)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Recommended IDE Setup
+Create every favicon a website needs from a single image, entirely in the browser.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+**[Live demo → favicon.talhaf.com](https://favicon.talhaf.com)**
 
-## Recommended Browser Setup
+![Favicon Generator screenshot](docs/screenshot.png)
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Features
 
-## Type Support for `.vue` Imports in TS
+- `favicon.ico` with 16, 32 and 48px images
+- PNG favicons, Apple Touch Icon (180px) and Android icons (192px, 512px)
+- Drag and drop, file picker or clipboard paste
+- Padding, corner radius, background color and fit or fill
+- Live browser tab, iPhone and Android previews
+- ZIP download, `<head>` snippet and `site.webmanifest`
+- Dark mode, responsive and keyboard accessible
+- Private by design: images are never uploaded
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+## Engineering highlights
 
-## Customize configuration
+- **Own ICO and ZIP encoders**, written against the binary formats with no runtime dependencies besides Vue
+- **Race-safe rendering**: a newer upload or option change discards stale results
+- **Leak-free previews**: object URLs are revoked when replaced or disposed
+- **Strict TypeScript**, ESLint, Prettier and Vitest, all enforced in CI before deployment
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Architecture
 
-## Project Setup
-
-```sh
-npm install
+```
+src/
+├── components/   Presentational UI
+├── composables/  State and browser events
+├── utils/        Framework-free logic (ICO, ZIP, canvas, validation)
+└── types/        Shared types
 ```
 
-### Compile and Hot-Reload for Development
+## Getting started
 
-```sh
+Requires Node.js 22.22.2+ or 24.15+.
+
+```bash
+git clone https://github.com/tfevan/favicon-generator.git
+cd favicon-generator
+npm install
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start the development server |
+| `npm test`      | Run the tests                |
+| `npm run lint`  | Lint the code                |
+| `npm run build` | Type-check and build         |
 
-```sh
-npm run build
-```
+## Deployment
+
+Every push to `main` is verified and deployed to GitHub Pages by [GitHub Actions](.github/workflows/deploy.yml).
+
+## Author
+
+**Talha Faisal**, full-stack developer. [GitHub](https://github.com/tfevan)
+
+## License
+
+[MIT](LICENSE)

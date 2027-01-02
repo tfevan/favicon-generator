@@ -3,7 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Favicon Generator</title>
+
+    <title>Favicon Generator: ICO, PNG and Apple Touch Icon from One Image</title>
+    <meta
+      name="description"
+      content="Free online favicon generator. Create favicon.ico, PNG, Apple Touch and Android icons from one image. Runs in your browser, nothing is uploaded."
+    />
+    <meta name="author" content="Talha Faisal" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f4511e" />
+    <link rel="canonical" href="https://favicon.talhaf.com/" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Favicon Generator" />
+    <meta property="og:url" content="https://favicon.talhaf.com/" />
+    <meta property="og:title" content="Favicon Generator: One image. Every favicon." />
+    <meta
+      property="og:description"
+      content="favicon.ico, PNG, Apple Touch and Android icons, generated privately in your browser."
+    />
+    <meta property="og:image" content="https://favicon.talhaf.com/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Favicon Generator: one image, every favicon" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Favicon Generator: One image. Every favicon." />
+    <meta
+      name="twitter:description"
+      content="favicon.ico, PNG, Apple Touch and Android icons, generated privately in your browser."
+    />
+    <meta name="twitter:image" content="https://favicon.talhaf.com/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Favicon Generator",
+        "url": "https://favicon.talhaf.com/",
+        "image": "https://favicon.talhaf.com/og-image.png",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Talha Faisal", "url": "https://github.com/tfevan" }
+      }
+    </script>
+
     <script>
       try {
         const saved = localStorage.getItem('theme')
@@ -16,6 +68,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>Favicon Generator needs JavaScript to create your icons.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
