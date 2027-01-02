@@ -3,15 +3,17 @@ import { computed, ref } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import CodeSnippet from '@/components/CodeSnippet.vue'
 import CustomizePanel from '@/components/CustomizePanel.vue'
+import FaqSection from '@/components/FaqSection.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import IconList from '@/components/IconList.vue'
 import PreviewPanel from '@/components/PreviewPanel.vue'
 import UploadDropzone from '@/components/UploadDropzone.vue'
 import { useFaviconGenerator } from '@/composables/useFaviconGenerator'
+import { useFileDropGuard } from '@/composables/useFileDropGuard'
 import { usePasteImage } from '@/composables/usePasteImage'
+import { buildIconBundle } from '@/utils/bundle'
 import { downloadBlob } from '@/utils/download'
 import { buildManifest, HEAD_SNIPPET } from '@/utils/snippet'
-import { createZip } from '@/utils/zip'
 
 const { icons, options, fileName, status, error, load, reset } = useFaviconGenerator()
 
@@ -19,19 +21,19 @@ const appName = ref('')
 const themeColor = ref('#ffffff')
 const manifest = computed(() => buildManifest(appName.value, themeColor.value))
 
+const downloadError = ref('')
+
 usePasteImage(load)
+useFileDropGuard()
 
 async function downloadAll(): Promise<void> {
-  const files = await Promise.all(
-    icons.value.map(async ({ fileName: name, blob }) => ({
-      name,
-      data: new Uint8Array(await blob.arrayBuffer()),
-    })),
-  )
-  const data = new TextEncoder().encode(manifest.value)
-  const zip = createZip([...files, { name: 'site.webmanifest', data }])
+  downloadError.value = ''
 
-  downloadBlob(new Blob([zip], { type: 'application/zip' }), 'favicons.zip')
+  try {
+    downloadBlob(await buildIconBundle(icons.value, manifest.value), 'favicons.zip')
+  } catch {
+    downloadError.value = 'The ZIP file could not be created. Download the icons one by one.'
+  }
 }
 </script>
 
@@ -74,11 +76,16 @@ async function downloadAll(): Promise<void> {
           <div class="min-w-0 space-y-6">
             <PreviewPanel :icons="icons" :app-name="appName" />
             <IconList :icons="icons" :busy="status === 'processing'" @download-all="downloadAll" />
+            <p v-if="downloadError" class="text-sm text-red-600" role="alert">
+              {{ downloadError }}
+            </p>
             <CodeSnippet title="Add to your HTML <head>" :code="HEAD_SNIPPET" />
             <CodeSnippet title="site.webmanifest" :code="manifest" />
           </div>
         </div>
       </template>
+
+      <FaqSection />
     </main>
 
     <footer
